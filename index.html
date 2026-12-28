@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Staff leave form</title>
+<meta name="robots" content="noindex">
+<style>
+:root{color-scheme:light;--bg:#f5f6f4;--card:#fff;--ink:#14211a;--mut:#56635b;--line:#cfd6d0;--g:#00784a;--soft:#e2f2ea;--bad:#b3261e}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.45 system-ui,Roboto,sans-serif;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+main{max-width:560px;margin:auto;padding:12px 16px 104px}
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:48px}
+h1{font-size:26px;line-height:1.2;margin:6px 0 16px}
+h2{font-size:18px;margin:0}
+p{margin:0 0 14px}.mut{color:var(--mut);font-size:15px}
+button,input,textarea{font:inherit;color:inherit}
+button{min-height:48px;border:1px solid var(--line);border-radius:10px;background:var(--card);padding:10px 14px;font-weight:600}
+.pri{width:100%;min-height:54px;background:var(--g);border-color:var(--g);color:#fff;font-size:18px}
+.link{border:0;background:none;color:var(--g);padding:10px 4px}
+:focus-visible{outline:3px solid var(--g);outline-offset:2px}
+label,legend{display:block;font-weight:600;font-size:16px;margin:0 0 6px;padding:0}
+fieldset{border:0;margin:0 0 20px;padding:0;min-width:0}.f{margin:0 0 20px}
+input,textarea{width:100%;min-height:52px;border:1px solid #8a968e;border-radius:10px;background:var(--card);padding:12px}
+textarea{min-height:84px;resize:vertical}
+.opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.opts.three{grid-template-columns:repeat(3,minmax(0,1fr))}
+.opts label{position:relative;margin:0;font-weight:500}
+.opts input{position:absolute;opacity:0;pointer-events:none;inset:0;min-height:0}
+.opts span{display:flex;align-items:center;min-height:52px;height:100%;padding:8px 12px;border:1px solid #8a968e;border-radius:10px;background:var(--card);line-height:1.25}
+.three span{justify-content:center;text-align:center;flex-direction:column}
+.three small{color:var(--mut);font-size:13px}
+.opts input:checked+span{border-color:var(--g);background:var(--soft);box-shadow:inset 0 0 0 1px var(--g);font-weight:700}
+.opts input:focus-visible+span{outline:3px solid var(--g);outline-offset:2px}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(150px,100%),1fr));gap:10px}
+.err{color:var(--bad);font-weight:600;margin:0 0 14px}
+.mc{background:var(--soft);border-radius:10px;padding:12px 14px}.req .mc{margin:10px 0 0}
+details{margin-top:10px}summary{min-height:44px;padding:10px 0;color:var(--g);font-weight:600}
+.copy{background:var(--bg);border-radius:8px;padding:10px;margin:4px 0 8px!important;white-space:pre-wrap;overflow-wrap:anywhere;font-size:15px}details button{width:100%;margin-bottom:14px}
+.req{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px;margin-bottom:10px}
+.req p{margin:4px 0 0}.ask{margin-top:12px;padding-top:12px;border-top:1px solid var(--line)}
+.ask .two{margin-top:8px}.ok{color:var(--g);font-weight:600}
+nav{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);display:grid;grid-template-columns:1fr 1fr}
+nav button{border:0;border-radius:0;min-height:62px;background:none;color:var(--mut);border-top:3px solid transparent}
+nav button[aria-current=page]{color:var(--g);border-top-color:var(--g)}
+</style></head><body><main id="app"></main><nav id="nav"></nav>
+<script>
+// The Gmail that receives leave requests. It must be the one connected to the payroll app.
+const OFFICE_EMAIL = "willisptwong@gmail.com";
+</script>
+<script>
+"use strict";
+// Leave types use the payroll app's own codes.
+const T = {
+  en: {
+    al: "Annual leave", sick: "Sick leave (MC)", hosp: "Hospitalisation", mat: "Maternity leave", pat: "Paternity leave", unpaid: "Unpaid leave", other: "Other",
+    welcome: "Apply for leave", welcomeP: "Enter your name as it appears on your payslip. This phone remembers it.", name: "Full name", start: "Continue",
+    apply: "Apply for leave", mine: "My requests", settings: "Settings", type: "Type of leave", length: "How long",
+    full: "Full day", am: "Morning", pm: "Afternoon", amT: "8:30 to 12:00", pmT: "1:00 to 5:00", from: "First day", to: "Last day", date: "Date",
+    reason: "Reason", send: "Open email to send", sendP: "Your email app opens with everything filled in. Tap Send there. The office gets it straight away.",
+    eReason: "Write the reason for your leave.", eType: "Choose the type of leave.", eDate: "Choose the date.", eOrder: "The last day is before the first day.", eName: "Enter your full name.",
+    none: "No requests yet.", didSend: "Did you tap Send in your email?", yes: "Yes, sent", no: "No, open it again", sent: "Sent to office", del: "Delete",
+    answer: "The office replies to your email with approved or not approved.", lang: "Language", save: "Save",
+    eLong: "One request can cover up to 120 days. Send a second request for the rest.",
+    mcNote: "Attach your MC: after your email opens, add a photo of the MC before you tap Send. Or give the MC to the office.",
+    help: "Email did not open?", helpP: "Send this from your own email to the office. Copy both parts.", to2: "Send to", text: "Message", copyTo: "Copy email address", copyText: "Copy message", copied: "Copied",
+  },
+  ms: {
+    al: "Cuti tahunan", sick: "Cuti sakit (MC)", hosp: "Cuti hospital", mat: "Cuti bersalin", pat: "Cuti paterniti", unpaid: "Cuti tanpa gaji", other: "Lain-lain",
+    welcome: "Mohon cuti", welcomeP: "Masukkan nama anda seperti dalam slip gaji. Telefon ini akan mengingatinya.", name: "Nama penuh", start: "Teruskan",
+    apply: "Mohon cuti", mine: "Permohonan saya", settings: "Tetapan", type: "Jenis cuti", length: "Tempoh",
+    full: "Sehari penuh", am: "Pagi", pm: "Petang", amT: "8:30 hingga 12:00", pmT: "1:00 hingga 5:00", from: "Hari pertama", to: "Hari terakhir", date: "Tarikh",
+    reason: "Sebab", send: "Buka emel untuk hantar", sendP: "Aplikasi emel dibuka dengan semua maklumat siap diisi. Tekan Hantar di situ. Pejabat akan terus menerimanya.",
+    eReason: "Tulis sebab anda memohon cuti.", eType: "Pilih jenis cuti.", eDate: "Pilih tarikh.", eOrder: "Hari terakhir adalah sebelum hari pertama.", eName: "Masukkan nama penuh.",
+    none: "Belum ada permohonan.", didSend: "Adakah anda sudah tekan Hantar dalam emel?", yes: "Ya, sudah", no: "Belum, buka semula", sent: "Dihantar ke pejabat", del: "Padam",
+    answer: "Pejabat akan membalas emel anda sama ada diluluskan atau tidak.", lang: "Bahasa", save: "Simpan",
+    eLong: "Satu permohonan boleh meliputi sehingga 120 hari. Hantar permohonan kedua untuk baki hari.",
+    mcNote: "Lampirkan MC: selepas emel dibuka, tambah gambar MC sebelum tekan Hantar. Atau serahkan MC kepada pejabat.",
+    help: "Emel tidak dibuka?", helpP: "Hantar ini daripada emel anda sendiri kepada pejabat. Salin kedua-dua bahagian.", to2: "Hantar kepada", text: "Mesej", copyTo: "Salin alamat emel", copyText: "Salin mesej", copied: "Disalin",
+  },
+};
+const TYPES = ["al", "sick", "hosp", "unpaid", "mat", "pat", "other"], NEEDS_MC = ["sick", "hosp"];
+const blank = () => ({ type: "", portion: "full", from: "", to: "", note: "" });
+const KEY = "staff-leave";
+const load = () => { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { return {}; } };
+const S = Object.assign({ lang: "en", name: "", form: blank(), reqs: [] }, load());
+let view = S.name ? "apply" : "setup", err = "";
+const t = k => T[S.lang][k];
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} };
+const fmt = d => new Date(d + "T00:00").toLocaleDateString(S.lang === "ms" ? "ms-MY" : "en-GB", { weekday: "short", day: "numeric", month: "short", year: "numeric" });
+const fmtEn = d => new Date(d + "T00:00").toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short", year: "numeric" });
+const range = (r, f) => r.from === r.to ? f(r.from) : `${f(r.from)} – ${f(r.to)}`;
+
+// What the payroll app reads (ML_LINE in payroll/app/ui.js). The Android app sends the same text: change all three together.
+// The email is always in English for the office; the LEAVE-APP line is the part that is parsed.
+function compose(r) {
+  const half = r.portion === "full" ? "" : r.portion === "am" ? " (morning half day)" : " (afternoon half day)";
+  const label = T.en[r.type] + half;
+  return {
+    subject: `Leave request - ${S.name} - ${label} - ${range(r, fmtEn)}`,
+    body: `Leave request\n\nName: ${S.name}\nLeave: ${label}\nDate: ${range(r, fmtEn)}\nReason: ${r.note || "-"}\n\nPlease do not change the line below.\nLEAVE-APP/1 id=${r.id} type=${r.type} from=${r.from} to=${r.to} portion=${r.portion} end\n`,
+  };
+}
+
+const radio = (name, v, html, on) => `<label><input type="radio" name="${name}" value="${v}" ${on ? "checked" : ""}><span>${html}</span></label>`;
+const langPick = () => `<fieldset><legend>${t("lang")}</legend><div class="opts">${radio("lang", "en", "English", S.lang === "en")}${radio("lang", "ms", "Bahasa Melayu", S.lang === "ms")}</div></fieldset>`;
+const errHTML = () => `<p class="err" role="alert" id="err" ${err ? "" : "hidden"}>${esc(err)}</p>`;
+
+const V = {
+  setup: () => `<h1>${t("welcome")}</h1><p>${t("welcomeP")}</p><form id="setup" novalidate>${langPick()}
+    <div class="f"><label for="name">${t("name")}</label><input id="name" autocomplete="name" autocapitalize="characters" maxlength="80" value="${esc(S.name)}"></div>${errHTML()}<button class="pri">${t("start")}</button></form>`,
+  settings: () => `<h1>${t("settings")}</h1><form id="setup" novalidate>${langPick()}
+    <div class="f"><label for="name">${t("name")}</label><input id="name" autocomplete="name" autocapitalize="characters" maxlength="80" value="${esc(S.name)}"></div>${errHTML()}<button class="pri">${t("save")}</button></form>`,
+  apply: () => {
+    const f = S.form, half = f.portion !== "full";
+    return `<div class="top"><span class="mut">${esc(S.name)}</span><button class="link" data-go="settings">${t("settings")}</button></div><h1>${t("apply")}</h1><form id="apply" novalidate>
+    <fieldset><legend>${t("type")}</legend><div class="opts">${TYPES.map(k => radio("type", k, t(k), f.type === k)).join("")}</div></fieldset>
+    <fieldset><legend>${t("length")}</legend><div class="opts three">${radio("portion", "full", t("full"), !half)}${["am", "pm"].map(p => radio("portion", p, `${t(p)}<small>${t(p + "T")}</small>`, f.portion === p)).join("")}</div></fieldset>
+    <div class="f ${half ? "" : "two"}"><div><label for="from">${t(half ? "date" : "from")}</label><input id="from" type="date" value="${f.from}"></div>${half ? "" : `<div><label for="to">${t("to")}</label><input id="to" type="date" min="${f.from}" value="${f.to}"></div>`}</div>
+    <div class="f"><label for="note">${t("reason")}</label><textarea id="note" required maxlength="200">${esc(f.note)}</textarea></div>
+    ${NEEDS_MC.includes(f.type) ? `<p class="mc">${t("mcNote")}</p>` : ""}
+    ${errHTML()}<button class="pri">${t("send")}</button><p class="mut" style="margin-top:12px">${t("sendP")}</p></form>`;
+  },
+  mine: () => `<h1>${t("mine")}</h1>${S.reqs.length ? `<p class="mut">${t("answer")}</p>` : `<p>${t("none")}</p>`}${S.reqs.slice().reverse().map(r => `<section class="req"><h2>${t(r.type)}</h2>
+    <p>${range(r, fmt)}${r.portion === "full" ? "" : ` · ${t(r.portion)}`}</p>${r.note ? `<p class="mut">${esc(r.note)}</p>` : ""}
+    ${!r.sent && NEEDS_MC.includes(r.type) ? `<p class="mc">${t("mcNote")}</p>` : ""}
+    ${r.sent ? `<p class="ok">${t("sent")}</p>` : `<div class="ask"><b>${t("didSend")}</b><div class="two"><button data-act="yes" data-id="${r.id}">${t("yes")}</button><button data-act="again" data-id="${r.id}">${t("no")}</button></div><details><summary>${t("help")}</summary><p>${t("helpP")}</p><b>${t("to2")}</b><p class="copy">${esc(OFFICE_EMAIL)}</p><button data-act="copyTo" data-id="${r.id}">${t("copyTo")}</button><b>${t("text")}</b><p class="copy">${esc(compose(r).body)}</p><button data-act="copyText" data-id="${r.id}">${t("copyText")}</button></details><button class="link" data-act="del" data-id="${r.id}">${t("del")}</button></div>`}</section>`).join("")}`,
+};
+function render() {
+  document.documentElement.lang = S.lang;
+  document.getElementById("app").innerHTML = V[view]();
+  const nav = document.getElementById("nav");
+  nav.hidden = view === "setup";
+  nav.innerHTML = ["apply", "mine"].map(k => `<button data-go="${k}" ${view === k ? 'aria-current="page"' : ""}>${t(k)}</button>`).join("");
+}
+const go = v => { view = v; err = ""; render(); scrollTo(0, 0); };
+const fail = m => { err = m; render(); document.getElementById("err").scrollIntoView({ block: "center" }); };
+// Opens the phone's own email app with the request filled in. The page cannot know whether it was sent.
+function open(r) {
+  const m = compose(r), a = document.createElement("a");
+  a.href = `mailto:${OFFICE_EMAIL}?subject=${encodeURIComponent(m.subject)}&body=${encodeURIComponent(m.body.replace(/\n/g, "\r\n"))}`;
+  document.body.append(a); a.click(); a.remove();
+}
+async function copy(text) {
+  try { await navigator.clipboard.writeText(text); return; } catch (e) {}
+  const x = document.createElement("textarea"); x.value = text; document.body.append(x); x.select(); document.execCommand("copy"); x.remove();
+}
+
+document.addEventListener("input", e => {
+  const x = e.target;
+  if (["from", "to", "note"].includes(x.id)) { S.form[x.id] = x.value; save(); }
+});
+document.addEventListener("change", e => {
+  const x = e.target;
+  if (x.name === "lang") { const n = document.getElementById("name").value; S.lang = x.value; save(); render(); document.getElementById("name").value = n; return; }
+  if (x.name === "type" || x.name === "portion") { S.form[x.name] = x.value; err = ""; save(); render(); document.querySelector(`[name=${x.name}]:checked`).focus({ preventScroll: true }); }
+  if (x.id === "from") { if (!S.form.to || S.form.to < x.value) S.form.to = x.value; err = ""; save(); render(); }
+});
+document.addEventListener("submit", e => {
+  e.preventDefault();
+  if (e.target.getAttribute("id") === "setup") {
+    const name = document.getElementById("name").value.trim().replace(/\s+/g, " ");
+    if (!name) return fail(t("eName"));
+    S.name = name;
+    save(); return go("apply");
+  }
+  const f = S.form, to = f.portion === "full" ? f.to : f.from;
+  if (!f.type) return fail(t("eType"));
+  if (!f.from || !to) return fail(t("eDate"));
+  if (to < f.from) return fail(t("eOrder"));
+  if ((Date.parse(to) - Date.parse(f.from)) / 864e5 > 120) return fail(t("eLong")); // the payroll reader skips longer ones
+  if (f.note.trim().length < 3) return fail(t("eReason"));
+  const r = { id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6), type: f.type, portion: f.portion, from: f.from, to, note: f.note.trim().replace(/\s+/g, " "), sent: false };
+  open(r);
+  S.reqs = [...S.reqs, r].slice(-60); S.form = blank(); save(); go("mine");
+});
+document.addEventListener("click", e => {
+  const b = e.target.closest("button"); if (!b) return;
+  if (b.dataset.go) return go(b.dataset.go);
+  const a = b.dataset.act, r = S.reqs.find(x => x.id === b.dataset.id);
+  if (a === "yes") { r.sent = true; save(); render(); }
+  if (a === "again") open(r);
+  if (a === "copyTo" || a === "copyText") copy(a === "copyTo" ? OFFICE_EMAIL : compose(r).body).then(() => { b.textContent = t("copied"); });
+  if (a === "del") { S.reqs = S.reqs.filter(x => x !== r); save(); render(); }
+});
+render();
+</script></body></html>
